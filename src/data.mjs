@@ -75,6 +75,11 @@ export const AREAS = {
     intro: 'Rajajinagar is one of West Bengaluru’s most established addresses, with Namma Metro’s Green Line, landmark retail and decades of civic infrastructure already in place.',
     why: ['Central, established neighbourhood with mature infrastructure', 'Green Line metro connectivity', 'Close to Malleswaram, Yeshwanthpur and the CBD', 'Rare luxury inventory in a built-out location'],
   },
+  banashankari: {
+    name: 'Banashankari', full: 'Banashankari (Legacy Road)', zone: 'South-West Bengaluru',
+    intro: 'Banashankari is one of South Bengaluru’s most established residential neighbourhoods, linked to the Outer Ring Road, Mysore Road and Kanakapura Road, with Namma Metro’s Purple and Green Lines close by.',
+    why: ['Established South Bengaluru address with mature civic infrastructure', 'Nayandahalli Metro (Purple Line) about 2.4 km away', 'PES University next door, with schools, hospitals and malls within a few kilometres', 'Quick access to the Outer Ring Road, Mysore Road and Kanakapura Road'],
+  },
   'hosur-road': {
     name: 'Hosur Road', full: 'Hosur Road', zone: 'South Bengaluru',
     intro: 'Hosur Road is the gateway to Electronic City and Bengaluru’s southern industrial and IT belt, with the elevated expressway and Yellow Line metro improving connectivity.',
@@ -85,6 +90,35 @@ export const AREAS = {
 // The 10 focus projects (from the client brief). Specs intentionally not invented:
 // availability, pricing and configurations are "request current details".
 export const PROJECTS = [
+  {
+    slug: 'sobha-royal-crest', name: 'Sobha Royal Crest', area: 'banashankari', img: 'rc-tower', cardImg: 'rc-pool', featured: true, isNew: true,
+    tagline: 'Homes for the Modern Royals',
+    address: 'Behind PES University, Legacy Road, Banashankari, Bengaluru, Karnataka 560085',
+    postalCode: '560085',
+    rera: 'PRM/KA/RERA/1251/309/PR/300522/004936',
+    gallery: [
+      ['rc-tower', 'Sobha Royal Crest tower with Tudor-style turrets and parapets, Banashankari — artist’s impression', 'Artist’s impression'],
+      ['rc-pool', 'Regalia Pool at Sobha Royal Crest, Banashankari — artist’s impression', 'Regalia Pool'],
+      ['rc-living', 'Classic-style living room at Sobha Royal Crest — artist’s impression', 'Living room'],
+      ['rc-clubcastle', 'Club Castle clubhouse at Sobha Royal Crest — artist’s impression', 'Club Castle'],
+      ['rc-courtyard', 'The Grand Courtyard at Sobha Royal Crest — artist’s impression', 'The Grand Courtyard'],
+      ['rc-bedroom', 'Bedroom interior at Sobha Royal Crest — artist’s impression', 'Bedroom'],
+      ['rc-kitchen', 'Kitchen interior at Sobha Royal Crest — artist’s impression', 'Kitchen'],
+    ],
+    story: [
+      'Sobha Royal Crest is a landmark tower in Banashankari designed as a tribute to Bengaluru’s heritage, taking its architectural cues from Bangalore Palace. Tudor-style detailing — fortified towers, turreted parapets and grand Roman arches — gives the project a presence unlike any other residential address in South Bengaluru.',
+      'Inside, the homes pair classic-era charm with modern comfort: living rooms and bedrooms planned for generous natural light, and kitchens laid out on ergonomic principles. Signature spaces include The Grand Courtyard, the Club Castle clubhouse, the Regalia Pool and The Promenade.',
+    ],
+    why: ['A one-of-a-kind Tudor-style tower inspired by Bangalore Palace', 'Signature amenities — Club Castle, Regalia Pool, The Grand Courtyard and The Promenade', 'Prime Legacy Road address behind PES University, Banashankari', 'Nayandahalli Metro about 2.4 km; tech parks, hospitals and malls within 10 km', 'RERA-registered Sobha project, with buying and resale guided by Sobha Resales'],
+    amenities: ['Club Castle clubhouse', 'Regalia Pool & kids’ pool', 'The Grand Courtyard', 'Tudor Court', 'The Odeum', 'The Promenade', 'Celebration Lawn', 'Festival Plaza', 'Fountain Plaza', 'Renaissance Square', 'Sports Arena', 'Club Deck', 'Jogging path & Sunrise Walkway', 'Play ground', 'Pet park', 'Picnic grove', 'Arbor park', 'Reflexology park', 'Seniors’ gazebo', 'Fans’ gallery', 'Pottery, knot & topiary gardens', 'Security cabin & visitors’ parking'],
+    nearby: [
+      ['Transit', 'Nayandahalli Metro Station', '2.4 km'], ['Transit', 'Majestic (KBS) BMTC Bus Stand', '8.6 km'], ['Transit', 'Bengaluru City Railway Station', '9 km'],
+      ['Education', 'PES University / PESIT', '1.2 km'], ['Education', 'Orchids The International School', '5.3 km'], ['Education', 'Bangalore University', '5.7 km'],
+      ['Healthcare', 'Bhagwan Mahaveer Jain Hospital', '1.8 km'], ['Healthcare', 'Victoria Hospital', '8.2 km'], ['Healthcare', 'NIMHANS', '8.9 km'], ['Healthcare', 'Jayadeva Hospital', '9 km'],
+      ['Shopping', 'Gopalan Arcade Mall', '3 km'], ['Shopping', 'Metro Cash & Carry', '5.2 km'], ['Shopping', 'Lulu Hypermarket, Global Mall', '8.6 km'],
+      ['Work', 'Global Village Tech Park', '5.6 km'], ['Work', 'VMware Software India', '9.4 km'], ['Work', 'Kalyani Magnum Tech Park', '9.9 km'],
+    ],
+  },
   { slug: 'sobha-victoria-park', name: 'Sobha Victoria Park', area: 'hennur', img: 'p-victoria-park', featured: true },
   { slug: 'sobha-dream-gardens', name: 'Sobha Dream Gardens', area: 'thanisandra', img: 'p-dream-gardens', featured: true },
   { slug: 'sobha-windsor', name: 'Sobha Windsor', area: 'whitefield', img: 'p-windsor', featured: true },

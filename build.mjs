@@ -162,7 +162,7 @@ const fmsg = `<div class="form-msg" aria-live="polite"></div>`;
 const pcard = (p, { big = false } = {}) => {
   const a = areaOf(p);
   return `<article class="pcard" data-area="${p.area}">
-<a class="ph" href="/properties/${p.slug}/" tabindex="-1" aria-hidden="true">${img(p.img, `${p.name} resale apartments, ${a.full}, Bengaluru — illustrative visual`, { w: 640, h: 360 })}</a>
+<a class="ph" href="/properties/${p.slug}/" tabindex="-1" aria-hidden="true">${img(p.cardImg || p.img, `${p.name} ${p.isNew ? '' : 'resale '}apartments, ${a.full}, Bengaluru — illustrative visual`, { w: 640, h: 360 })}${p.isNew ? '<span class="new">NEW</span>' : ''}</a>
 <div class="bd"><h3><a href="/properties/${p.slug}/">${esc(p.name)}</a></h3><div class="loc">${I.pin}${esc(a.full)}</div></div>
 <div class="acts"><a class="btn btn-gold btn-sm" href="/request-visit/?project=${encodeURIComponent(p.name)}">Enquire<span class="hide-sm"> for Availability</span></a><a class="btn btn-line btn-sm" href="/properties/${p.slug}/">View Property ${I.arrow}</a></div>
 </article>`;
@@ -233,8 +233,7 @@ page({
 <div class="wrap">${finder()}</div>
 <section><div class="wrap">
 <div class="sec-head"><div><hr class="rule" style="margin-top:0"><h2>Premium Sobha Resale Apartments</h2></div><p>Explore a curated selection of premium resale apartments and villas in Bengaluru’s most sought-after Sobha communities.</p></div>
-<div class="grid g3">${PROJECTS.filter((p) => p.featured).slice(0, 3).map((p) => pcard(p)).join('')}</div>
-<div class="grid g2" style="margin-top:22px">${PROJECTS.filter((p) => p.featured).slice(3, 5).map((p) => pcard(p)).join('')}</div>
+<div class="grid g3">${PROJECTS.filter((p) => p.featured).slice(0, 6).map((p) => pcard(p)).join('')}</div>
 <p class="center" style="margin-top:30px"><a class="btn btn-line dark" href="/properties/">View all Sobha resale projects ${I.arrow}</a></p>
 </div></section>
 <section class="bg-paper"><div class="wrap split">
@@ -310,30 +309,34 @@ for (const p of PROJECTS) {
   const path_ = `/properties/${p.slug}/`;
   page({
     path: path_, cur: '/properties/', priority: 0.9, preload: p.img, type: 'website',
-    title: `${p.name} Resale Flats in ${a.name}, Bangalore`,
-    desc: `Buy or sell resale homes at ${p.name}, ${a.full}, Bengaluru. Live availability, resale price, floor plans & site visits. Call ${P0.display}.`,
-    keywords: `${p.name.toLowerCase()} resale, ${p.name.toLowerCase()} resale price, ${p.name.toLowerCase()} flats for sale, ${p.name.toLowerCase()} ${a.name.toLowerCase()}, resale flats in ${a.name.toLowerCase()}, sobha resale ${a.name.toLowerCase()}, ${p.name.toLowerCase()} floor plan`,
+    title: p.isNew ? `${p.name} ${a.name} — Price, RERA & Amenities` : `${p.name} Resale Flats in ${a.name}, Bangalore`,
+    desc: p.isNew ? `${p.name}, Legacy Road, Banashankari — Tudor-style luxury homes inspired by Bangalore Palace. RERA, amenities, location & site visits. Call ${P0.display}.` : `Buy or sell resale homes at ${p.name}, ${a.full}, Bengaluru. Live availability, resale price, floor plans & site visits. Call ${P0.display}.`,
+    keywords: `${p.isNew ? `${p.name.toLowerCase()}, ${p.name.toLowerCase()} banashankari, ${p.name.toLowerCase()} price, ${p.name.toLowerCase()} rera, sobha legacy road, sobha banashankari, luxury apartments banashankari, ` : ''}${p.name.toLowerCase()} resale, ${p.name.toLowerCase()} resale price, ${p.name.toLowerCase()} flats for sale, ${p.name.toLowerCase()} ${a.name.toLowerCase()}, resale flats in ${a.name.toLowerCase()}, sobha resale ${a.name.toLowerCase()}, ${p.name.toLowerCase()} floor plan`,
     body: `<section class="hero sm" style="padding:0"><div class="wrap" style="padding-top:28px;padding-bottom:22px">
 ${crumbsHtml([['/properties/', 'Properties'], [path_, p.name]])}
-<div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap"><div><h1 style="margin-bottom:6px">${esc(p.name)} Resale</h1><div class="loc" style="font-size:1.1rem">${I.pin}${esc(a.full)}, Bengaluru</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap"><div>${p.tagline ? `<div class="eyebrow" style="margin-bottom:8px">${esc(p.tagline)}</div>` : ''}<h1 style="margin-bottom:6px">${esc(p.name)}${p.isNew ? '' : ' Resale'}</h1><div class="loc" style="font-size:1.1rem">${I.pin}${esc(p.address || a.full + ', Bengaluru')}</div></div>
 <a class="btn btn-gold" href="#enquire">Enquire Now ${I.arrow}</a></div></div></section>
-<div class="wrap" style="padding-top:14px" id="gallery"><div class="dgal">
+<div class="wrap" style="padding-top:14px" id="gallery">${p.gallery ? `<div class="dgal">${p.gallery.slice(0, 3).map(([f, alt, cap], i) => `<figure>${img(f, alt, i ? { w: 692, h: 340 } : { eager: true })}<figcaption class="tag">${esc(cap)}</figcaption></figure>`).join('')}</div>
+${p.gallery.length > 3 ? `<div class="gal pgal" style="margin-top:8px">${p.gallery.slice(3).map(([f, alt, cap]) => `<figure class="w3q" data-cat="all">${img(f, alt, { w: 540, h: 330 })}<figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div><div class="lb" role="dialog" aria-label="Image viewer"><button aria-label="Close">×</button><img alt=""></div>` : ''}` : `<div class="dgal">
 <figure>${img(p.img, `${p.name}, ${a.full} — exterior, illustrative visual`, { eager: true })}<figcaption class="tag">Illustrative visuals</figcaption></figure>
 <figure>${img('d-living', `Living room in a premium resale apartment at ${p.name} — illustrative`, { w: 692, h: 340 })}</figure>
-<figure>${img('d-dining', `Dining area in a Sobha resale home at ${p.name} — illustrative`, { w: 692, h: 324 })}</figure></div></div>
+<figure>${img('d-dining', `Dining area in a Sobha resale home at ${p.name} — illustrative`, { w: 692, h: 324 })}</figure></div>`}</div>
 <section style="padding-top:36px"><div class="wrap">
 <nav class="subnav" aria-label="On this page"><a href="#overview">Overview</a><a href="#gallery">Gallery</a><a href="#availability">Availability</a><a href="#faq">FAQs</a><a href="#enquire">Enquire</a></nav>
 <div class="two"><div class="prose" id="overview">
 <h2 style="margin-top:0">A premium address in ${esc(a.name)}</h2>
-<p class="muted" style="font-size:1.08rem">Explore resale opportunities at ${esc(p.name)} on ${esc(a.full)}, Bengaluru, with Sobha Resales.</p>
+<p class="muted" style="font-size:1.08rem">${p.isNew ? `Explore homes at ${esc(p.name)}, ${esc(p.tagline || '')} — on Legacy Road, Banashankari, Bengaluru, with Sobha Resales.` : `Explore resale opportunities at ${esc(p.name)} on ${esc(a.full)}, Bengaluru, with Sobha Resales.`}</p>
 <div class="facts">
 <div>${I.bldg}<b>Project</b><span>${esc(p.name)}</span></div>
-<div>${I.pin}<b>Location</b><span>${esc(a.full)}, ${esc(a.zone)}</span></div>
+<div>${I.pin}<b>Location</b><span>${esc(p.address || a.full + ', ' + a.zone)}</span></div>${p.rera ? `<div>${I.shield}<b>RERA No.</b><span>${esc(p.rera)}</span></div>` : ''}
 <div>${I.layers}<b>Availability</b><span><a href="#enquire">Contact our team</a></span></div>
 <div>${I.tag}<b>Price &amp; configuration</b><span><a href="#enquire">Request current details</a></span></div></div>
-<h2>Why buy a resale home at ${esc(p.name)}?</h2>
-<p>${esc(p.name)} is one of the Sobha communities buyers ask us about most in ${esc(a.zone)}. A resale home here is typically ready to move in — you see the finished apartment, the amenities and the neighbourhood before you commit, with no construction-delay risk and a price negotiated directly with the owner.</p>
-<ul><li>Sobha’s in-house build quality and finishing</li><li>Established, gated community with amenities already operational</li><li>Ready-to-move inventory — no waiting for possession</li><li>Verified listings and transparent brokerage through Sobha Resales</li></ul>
+${p.story ? `<h2>About ${esc(p.name)}</h2>${p.story.map((x) => `<p>${esc(x)}</p>`).join('')}` : ''}
+${p.amenities ? `<h2>Amenities at ${esc(p.name)}</h2><ul class="amen">${p.amenities.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+${p.nearby ? `<h2>Location advantages</h2><div class="near">${[...new Set(p.nearby.map((n) => n[0]))].map((c) => `<div><h3>${c}</h3><ul>${p.nearby.filter((n) => n[0] === c).map((n) => `<li><span>${esc(n[1])}</span><b>${n[2]}</b></li>`).join('')}</ul></div>`).join('')}</div><p class="disclaimer">Distances as published in the developer’s brochure; approximate.</p>` : ''}
+<h2>Why buy ${p.isNew ? 'at' : 'a resale home at'} ${esc(p.name)}?</h2>
+${p.why ? `<ul>${p.why.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(p.name)} is one of the Sobha communities buyers ask us about most in ${esc(a.zone)}. A resale home here is typically ready to move in — you see the finished apartment, the amenities and the neighbourhood before you commit, with no construction-delay risk and a price negotiated directly with the owner.</p>
+<ul><li>Sobha’s in-house build quality and finishing</li><li>Established, gated community with amenities already operational</li><li>Ready-to-move inventory — no waiting for possession</li><li>Verified listings and transparent brokerage through Sobha Resales</li></ul>`}
 <h2>About the ${esc(a.full)} location</h2>
 <p>${esc(a.intro)}</p>
 <ul>${a.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
@@ -355,8 +358,10 @@ ${faqs.map(([q, ans]) => `<details class="acc"><summary>${esc(q)}</summary><div 
 <div class="grid g2">${others.map((o) => pcard(o)).join('')}</div></div></section>`,
     ld: [crumbsLd([['/properties/', 'Properties'], [path_, p.name]]), faqLd(faqs),
       { '@type': 'ApartmentComplex', '@id': abs(path_) + '#place', name: p.name, url: abs(path_), image: abs(`/img/${p.img}.webp`),
-        description: `Resale apartments and homes at ${p.name}, ${a.full}, Bengaluru — offered through Sobha Resales by SS Homes.`,
-        address: { '@type': 'PostalAddress', streetAddress: a.full, addressLocality: 'Bengaluru', addressRegion: 'Karnataka', addressCountry: 'IN' },
+        description: p.story ? p.story[0] : `Resale apartments and homes at ${p.name}, ${a.full}, Bengaluru — offered through Sobha Resales.`,
+        address: { '@type': 'PostalAddress', streetAddress: p.address ? p.address.split(', Bengaluru')[0] : a.full, addressLocality: 'Bengaluru', addressRegion: 'Karnataka', ...(p.postalCode ? { postalCode: p.postalCode } : {}), addressCountry: 'IN' },
+        ...(p.amenities ? { amenityFeature: p.amenities.map((x) => ({ '@type': 'LocationFeatureSpecification', name: x, value: true })) } : {}),
+        ...(p.gallery ? { photo: p.gallery.map(([f, alt]) => ({ '@type': 'ImageObject', contentUrl: abs(`/img/${f}.webp`), caption: alt })) } : {}),
         containedInPlace: { '@type': 'City', name: 'Bengaluru' } },
       { '@type': 'Service', name: `${p.name} resale brokerage`, serviceType: 'Real estate resale brokerage', provider: { '@id': ORG_ID }, areaServed: `${a.full}, Bengaluru`,
         offers: { '@type': 'Offer', description: SITE.brokerage } }],
