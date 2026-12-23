@@ -62,7 +62,7 @@
       b.dataset.label = b.dataset.label || b.innerHTML;
       b.innerHTML = 'Sending…';
       var restore = function () { b.disabled = false; b.innerHTML = b.dataset.label; };
-      fetch(C.endpoint || '/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      fetch(C.endpoint || '/api/lead/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || r.status); }); })
         .then(function () { restore(); done(); })
         .catch(function (err) {

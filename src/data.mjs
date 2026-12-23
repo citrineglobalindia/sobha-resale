@@ -33,7 +33,7 @@ export const SITE = {
   brokerage: '2% brokerage fee on the final sale value + 18% GST. Payable before or on the day of signing the Assignment Agreement.',
   // Lead capture: set LEAD_ENDPOINT at build time (Leadrat webhook / email notifier).
   // Forms POST JSON there. If empty, forms hand off to WhatsApp so no lead is lost.
-  leadEndpoint: process.env.LEAD_ENDPOINT || '/api/lead',
+  leadEndpoint: process.env.LEAD_ENDPOINT || '/api/lead/',
   ga4: process.env.GA4_ID || '',
   gscVerification: process.env.GSC_VERIFICATION || '',
   founded: '2024',
