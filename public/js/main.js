@@ -59,17 +59,23 @@
         b.disabled = false; f.reset();
         show(msg, 'ok', 'Thank you, ' + (data.full_name || '').split(' ')[0] + '! Our team will contact you shortly to confirm the details.');
       };
-      if (C.endpoint) {
-        fetch(C.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-          .then(function (r) { if (!r.ok) throw new Error(r.status); done(); })
-          .catch(function () { b.disabled = false; toWhatsApp(data); show(msg, 'ok', 'Opening WhatsApp to send your request to our team…'); });
-      } else {
-        toWhatsApp(data); done();
-      }
+      b.dataset.label = b.dataset.label || b.innerHTML;
+      b.innerHTML = 'Sending…';
+      var restore = function () { b.disabled = false; b.innerHTML = b.dataset.label; };
+      fetch(C.endpoint || '/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || r.status); }); })
+        .then(function () { restore(); done(); })
+        .catch(function (err) {
+          restore();
+          show(msg, 'err', 'Sorry, we couldn’t send that just now. Please call or WhatsApp us on +91 97396 12117 — or tap below to send it on WhatsApp.');
+          var a = document.createElement('a');
+          a.href = waUrl(data); a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn btn-gold btn-sm'; a.style.marginTop = '10px'; a.textContent = 'Send on WhatsApp';
+          msg.appendChild(document.createElement('br')); msg.appendChild(a);
+        });
     });
   });
 
-  function toWhatsApp(d) {
+  function waUrl(d) {
     var lines = ['*' + (LABELS[d.form_type] || 'Enquiry') + '* — Sobha Resales website', 'Name: ' + (d.full_name || '')];
     if (d.phone) lines.push('Phone: ' + d.phone);
     if (d.email) lines.push('Email: ' + d.email);
@@ -78,8 +84,7 @@
     if (d.interest) lines.push('Interested in: ' + d.interest);
     if (d.preferred_date) lines.push('Preferred date: ' + d.preferred_date + (d.preferred_time ? ' (' + d.preferred_time + ')' : ''));
     if (d.message) lines.push('Note: ' + d.message);
-    var url = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(lines.join('\n'));
-    window.open(url, '_blank', 'noopener');
+    return 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(lines.join('\n'));
   }
   function show(el, cls, t) { if (!el) return; el.className = 'form-msg ' + cls; el.textContent = t; el.setAttribute('role', 'status'); }
   function track(type) {
