@@ -34,6 +34,7 @@ export const SITE = {
   // Lead capture: set LEAD_ENDPOINT at build time (Leadrat webhook / email notifier).
   // Forms POST JSON there. If empty, forms hand off to WhatsApp so no lead is lost.
   leadEmail: process.env.LEAD_EMAIL_TO || 'info@waytonest.in',
+  web3formsKey: process.env.WEB3FORMS_KEY || '',
   leadEndpoint: process.env.LEAD_ENDPOINT || '/api/lead/',
   ga4: process.env.GA4_ID || '',
   gscVerification: process.env.GSC_VERIFICATION || '',

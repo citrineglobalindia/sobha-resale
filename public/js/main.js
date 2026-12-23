@@ -62,11 +62,11 @@
       b.dataset.label = b.dataset.label || b.innerHTML;
       b.innerHTML = 'Sending…';
       var restore = function () { b.disabled = false; b.innerHTML = b.dataset.label; };
-      var crm = fetch(C.endpoint || '/api/lead/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || r.status); return j; }); });
+      var crm = withTimeout(fetch(C.endpoint || '/api/lead/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || r.status); return j; }); }), 12000);
       var mail = sendMail(data);
       Promise.allSettled([crm, mail]).then(function (rs) {
-        if (rs[0].status === 'fulfilled' && rs[0].value.crm && rs[0].value.crm.ok) return;
+        if (rs[0].status === 'fulfilled' && ((rs[0].value.crm && rs[0].value.crm.ok) || (rs[0].value.email && rs[0].value.email.ok))) return;
         if (rs[1].status === 'fulfilled') return;
         throw new Error('both failed');
       })
@@ -82,15 +82,18 @@
   });
 
   var LAB = { enquiry: 'Website enquiry', visit: 'Site visit request', sell: 'Seller enquiry', property: 'Property details request', callback: 'Callback request' };
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]); }
   function sendMail(d) {
-    if (!C.email) return Promise.reject(new Error('no email'));
     var p = { 'Type': LAB[d.form_type] || d.form_type, 'Name': d.full_name, 'Phone': d.phone, 'Email': d.email || '', 'Project': d.project || '', 'Location': d.location || '', 'Interested in': d.interest || '', 'Preferred date': d.preferred_date || '', 'Preferred time': d.preferred_time || '', 'Message': d.message || '', 'WhatsApp consent': d.whatsapp_consent ? 'Yes' : 'No', 'Page': d.page_url };
     Object.keys(p).forEach(function (k) { if (!p[k]) delete p[k]; });
     var u = d.utm || {}; if (Object.keys(u).length) p['Campaign'] = Object.keys(u).map(function (k) { return k + '=' + u[k]; }).join(', ');
-    p._subject = 'New lead: ' + p.Type + ' — ' + d.full_name + (d.project ? ' — ' + d.project : '');
-    p._template = 'table'; p._captcha = 'false'; if (d.email) p._replyto = d.email;
-    return fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.email), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(p) })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    var subject = 'New lead: ' + p.Type + ' — ' + d.full_name + (d.project ? ' — ' + d.project : '');
+    if (C.w3key) { // Web3Forms (email delivered to the address the access key was created for)
+      p.access_key = C.w3key; p.subject = subject; p.from_name = 'Sobha Resales Website'; if (d.email) p.replyto = d.email; p.botcheck = '';
+      return withTimeout(fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(p) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || r.status); return j; }); }), 10000);
+    }
+    return Promise.reject(new Error('no email provider'));
   }
   function waUrl(d) {
     var lines = ['*' + (LABELS[d.form_type] || 'Enquiry') + '* — Sobha Resales website', 'Name: ' + (d.full_name || '')];

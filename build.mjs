@@ -140,7 +140,7 @@ ${header(cur)}
 ${body}
 </main>
 ${footer()}
-<script>window.SR=${JSON.stringify({ endpoint: SITE.leadEndpoint, email: SITE.leadEmail, wa: SITE.whatsapp })}</script>
+<script>window.SR=${JSON.stringify({ endpoint: SITE.leadEndpoint, w3key: SITE.web3formsKey, wa: SITE.whatsapp })}</script>
 <script src="/js/main.js?v=${JSV}" defer></script>
 </body>
 </html>`;
