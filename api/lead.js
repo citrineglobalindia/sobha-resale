@@ -132,23 +132,7 @@ async function sendEmail(lead) {
       return { ok: false, via: 'resend', error: String(e) };
     }
   }
-  // FormSubmit (free). The very first submission sends an activation email to LEAD_EMAIL_TO — click "Activate Form" once.
-  try {
-    const payload = Object.fromEntries(rows);
-    payload._subject = subject;
-    payload._template = 'table';
-    payload._captcha = 'false';
-    if (lead.email) payload._replyto = lead.email;
-    const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(EMAIL_TO)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: SITE, Referer: SITE + '/' },
-      body: JSON.stringify(payload),
-    });
-    const text = await r.text();
-    return { ok: r.ok, via: 'formsubmit', status: r.status, body: text.slice(0, 200) };
-  } catch (e) {
-    return { ok: false, via: 'formsubmit', error: String(e) };
-  }
+  return { ok: false, skipped: true, via: 'browser' }; // email is sent from the browser via FormSubmit (it blocks server requests)
 }
 
 export default async function handler(req, res) {
@@ -185,6 +169,6 @@ export default async function handler(req, res) {
 
   const [crm, mail] = await Promise.all([pushLeadrat(lead), sendEmail(lead)]);
   console.log('lead', JSON.stringify({ type: lead.form_type, project: lead.project, crm, mail }));
-  const ok = crm.ok || mail.ok;
+  const ok = crm.ok || mail.ok || (crm.skipped && mail.skipped);
   return res.status(ok ? 200 : 502).json({ ok, crm: { ok: crm.ok, skipped: !!crm.skipped }, email: { ok: mail.ok, via: mail.via } });
 }
