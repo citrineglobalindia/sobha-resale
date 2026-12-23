@@ -4,11 +4,11 @@
 //   2. Email          (Resend if RESEND_API_KEY is set, otherwise FormSubmit → LEAD_EMAIL_TO)
 // Env:
 //   LEADRAT_API_KEY   required for CRM push
-//   LEAD_EMAIL_TO     default info@waytonest.in
+//   LEAD_EMAIL_TO     default waytonest01@gmail.com
 //   BREVO_API_KEY     Brevo transactional email (BREVO_SENDER must be a verified sender in Brevo; default info@waytonest.in)
 //   RESEND_API_KEY    optional (better deliverability); RESEND_FROM e.g. "Sobha Resales <leads@sobha-resale.com>"
 
-const EMAIL_TO = process.env.LEAD_EMAIL_TO || 'info@waytonest.in';
+const EMAIL_TO = process.env.LEAD_EMAIL_TO || 'waytonest01@gmail.com';
 const SITE = 'https://www.sobha-resale.com';
 
 const LABELS = {
