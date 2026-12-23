@@ -33,10 +33,10 @@ function istNow() {
 function splitPhone(raw) {
   const digits = raw.replace(/\D/g, '');
   if (digits.length > 10 && raw.trim().startsWith('+')) {
-    return { countryCode: '+' + digits.slice(0, digits.length - 10), mobile: digits.slice(-10) };
+    return { countryCode: digits.slice(0, digits.length - 10), mobile: digits.slice(-10) };
   }
-  if (digits.length === 12 && digits.startsWith('91')) return { countryCode: '+91', mobile: digits.slice(2) };
-  return { countryCode: '+91', mobile: digits.slice(-10) };
+  if (digits.length === 12 && digits.startsWith('91')) return { countryCode: '91', mobile: digits.slice(2) };
+  return { countryCode: '91', mobile: digits.slice(-10) };
 }
 
 async function pushLeadrat(lead) {
@@ -89,7 +89,7 @@ async function pushLeadrat(lead) {
     const r = await fetch('https://connect.leadrat.com/api/v1/integration/Website', {
       method: 'POST',
       headers: { 'API-Key': key, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify([body]), // Leadrat expects an array of leads (same as sobhaltd.com)
     });
     const text = await r.text();
     return { ok: r.ok, status: r.status, body: text.slice(0, 300) };
