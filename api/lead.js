@@ -128,7 +128,7 @@ async function sendEmail(lead) {
         method: 'POST',
         headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          sender: { name: process.env.BREVO_SENDER_NAME || 'Sobha Resales Website', email: process.env.BREVO_SENDER || 'info@waytonest.in' },
+          sender: { name: process.env.BREVO_SENDER_NAME || 'Sobha Resales Website', email: process.env.BREVO_SENDER || 'enquiry@sobha-specialoffers.com' },
           to,
           ...(lead.email ? { replyTo: { email: lead.email, name: lead.full_name } } : {}),
           subject,
