@@ -5,6 +5,7 @@
 // Env:
 //   LEADRAT_API_KEY   required for CRM push
 //   LEAD_EMAIL_TO     default info@waytonest.in
+//   BREVO_API_KEY     Brevo transactional email (BREVO_SENDER must be a verified sender in Brevo; default info@waytonest.in)
 //   RESEND_API_KEY    optional (better deliverability); RESEND_FROM e.g. "Sobha Resales <leads@sobha-resale.com>"
 
 const EMAIL_TO = process.env.LEAD_EMAIL_TO || 'info@waytonest.in';
@@ -118,6 +119,29 @@ function emailRows(lead) {
 async function sendEmail(lead) {
   const subject = `New lead: ${LABELS[lead.form_type] || 'Enquiry'} — ${lead.full_name}${lead.project ? ' — ' + lead.project : ''}`;
   const rows = emailRows(lead);
+  if (process.env.BREVO_API_KEY) {
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const html = `<div style="font-family:Arial,sans-serif"><h2 style="color:#0b1629">${esc(subject)}</h2><table cellpadding="8" style="font-size:14px;border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="border:1px solid #e2d4b8;background:#f8f3ea;white-space:nowrap"><b>${esc(k)}</b></td><td style="border:1px solid #e2d4b8">${esc(v)}</td></tr>`).join('')}</table><p style="color:#888;font-size:12px">Sent from www.sobha-resale.com</p></div>`;
+    const to = EMAIL_TO.split(',').map((e) => ({ email: e.trim() })).filter((x) => x.email);
+    try {
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          sender: { name: process.env.BREVO_SENDER_NAME || 'Sobha Resales Website', email: process.env.BREVO_SENDER || 'info@waytonest.in' },
+          to,
+          ...(lead.email ? { replyTo: { email: lead.email, name: lead.full_name } } : {}),
+          subject,
+          htmlContent: html,
+          tags: ['website-lead', lead.form_type],
+        }),
+      });
+      const text = await r.text();
+      return { ok: r.ok, via: 'brevo', status: r.status, body: text.slice(0, 200) };
+    } catch (e) {
+      return { ok: false, via: 'brevo', error: String(e) };
+    }
+  }
   if (process.env.RESEND_API_KEY) {
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const html = `<h2 style="font-family:Arial">${esc(subject)}</h2><table cellpadding="6" style="font-family:Arial;font-size:14px;border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="border:1px solid #ddd;background:#f7f3ea"><b>${esc(k)}</b></td><td style="border:1px solid #ddd">${esc(v)}</td></tr>`).join('')}</table>`;
